@@ -7,7 +7,7 @@ services:
     container_name: zksync-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mysecretpassword}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
       POSTGRES_DB: zksync_server_${L1_NETWORK}_${ECOSYSTEM_NAME}
     volumes:
       - postgres_data:/var/lib/postgresql/data
@@ -52,7 +52,7 @@ services:
       - WALLET_PATH=/script/wallets.yaml
       
       # Database Configuration
-      - SERVER_DB_URL=postgres://postgres:${POSTGRES_PASSWORD:-mysecretpassword}@postgres:5432
+      - SERVER_DB_URL=postgres://postgres:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}@postgres:5432
       - SERVER_DB_NAME=zksync_server_${L1_NETWORK}_${ECOSYSTEM_NAME}
       
       # Network Configuration
@@ -81,7 +81,6 @@ services:
       - FAUCET_AMOUNT_ETH=${FAUCET_AMOUNT_ETH:-6}
     volumes:
       - zksync_data:/zksync:rw
-      - /var/run/docker.sock:/var/run/docker.sock
     networks:
       - zksync-net
     profiles:

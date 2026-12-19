@@ -13,9 +13,11 @@ if [ ! -f "$WALLET_PATH" ]; then
     /script/generate_wallets.sh
     echo "Wallets generated and saved to $WALLET_PATH"
 
-    # Output the contents of the newly created wallets.yaml
-    echo -e "\nContents of newly generated wallets.yaml:"
-    cat "$WALLET_PATH"
+    chmod 600 "$WALLET_PATH"
+
+    # wallets.yaml holds the operator private keys: print the addresses only.
+    echo -e "\nGenerated wallet addresses:"
+    yq eval 'to_entries | .[] | .key + ": " + .value.address' "$WALLET_PATH"
     echo -e "\n"
 fi
 

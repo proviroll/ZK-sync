@@ -1,0 +1,7 @@
+.env
+*.env
+!.env.example
+wallets.yaml
+secrets.values.yaml
+artifacts/
+crash-reports/

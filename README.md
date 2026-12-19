@@ -44,6 +44,8 @@ L1_NETWORK=sepolia
 LINK_TO_CODE=/app/zksync
 L1_FAUCET_ADDRESS=<your_faucet_address>
 L1_FAUCET_PRIVATE_KEY=<your_faucet_private_key>
+L1_RPC_URL=<your_l1_rpc_url>
+SERVER_DB_URL=postgres://postgres:<your_postgres_password>@localhost:5432
 ```
 
 ### Wallet Setup
@@ -75,6 +77,12 @@ token_multiplier_setter:
   address: 0x...
   private_key: 0x...
 ```
+
+### Handling Secrets
+- `.env` and `wallets.yaml` hold private keys. Keep them out of git (see `.gitignore`), logs and CI artifacts.
+- The init scripts print wallet addresses only. `wallets.yaml` stays on the host that ran the initialization.
+- The Helm chart ships with empty `secrets.*` and `postgresql.password`. Supply them at install time from a values file kept out of git.
+- Use a dedicated testnet faucet account. Never reuse a key that holds real funds.
 
 ## Container Workflow
 1. **Initialization Container (`zk-sync-init`)**

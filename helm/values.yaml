@@ -136,7 +136,8 @@ config:
 postgresql:
   enabled: true
   username: "postgres"
-  password: "mysecretpassword"
+  # Required. Pass at install time (--set postgresql.password=... or a values file kept out of git).
+  password: ""
   database: "postgres"
   port: 5432
   persistence:
@@ -151,8 +152,11 @@ postgresql:
       memory: "512Mi"
       cpu: "500m"
 
+# Required. Never commit real values here: pass them at install time, e.g.
+#   helm install <release> ./helm -f secrets.values.yaml   (file kept out of git)
 secrets:
-  l1FaucetAddress: "0xd7294109645923C71DB7a683032877483830CCDF"
+  l1RpcUrl: ""
+  l1FaucetAddress: ""
   l1FaucetPrivateKey: ""
 
 run:

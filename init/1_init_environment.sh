@@ -17,6 +17,8 @@ reqenv "L1_NETWORK"
 reqenv "LINK_TO_CODE"
 reqenv "L1_FAUCET_ADDRESS"
 reqenv "L1_FAUCET_PRIVATE_KEY"
+reqenv "L1_RPC_URL"
+reqenv "SERVER_DB_URL"
 
 echo "[1/4] : init environment variables"
 
@@ -64,20 +66,12 @@ if [ -z "${DEPLOY_ECOSYSTEM:-}" ]; then
 	export DEPLOY_ECOSYSTEM=true
 fi
 
-if [ -z "${L1_RPC_URL:-}" ]; then
-	export L1_RPC_URL=https://sepolia-rpc.chainsafe.dev/YOUR_API_KEY
-fi
-
 if [ -z "${OBSERVABILITY:-}" ]; then
 	export OBSERVABILITY=true
 fi
 
 if [ -z "${DEPLOY_PAYMASTER:-}" ]; then
 	export DEPLOY_PAYMASTER=true
-fi
-
-if [ -z "${SERVER_DB_URL:-}" ]; then
-	export SERVER_DB_URL=postgres://postgres:mysecretpassword@localhost:5432
 fi
 
 if [ -z "${SERVER_DB_NAME:-}" ]; then

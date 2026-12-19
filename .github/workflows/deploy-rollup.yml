@@ -73,7 +73,6 @@ jobs:
             docker run --rm \
               --network host \
               -v $(pwd):/app \
-              -v /var/run/docker.sock:/var/run/docker.sock \
               -e ECOSYSTEM_NAME="${{ inputs.ecosystem_name }}" \
               -e CHAIN_NAME="${{ inputs.chain_name }}" \
               -e CHAIN_ID="${{ inputs.chain_id }}" \
@@ -94,24 +93,7 @@ jobs:
               -e SERVER_DB_NAME="zksync_server_${L1_NETWORK}_${ECOSYSTEM_NAME}" \
               zksync-init
 
-            # Print the generated wallets
-            echo "Generated Wallets:"
-            cat /script/wallets.yaml
-
-            # Copy wallets to artifacts
-            mkdir -p artifacts
-            cp /script/wallets.yaml artifacts/
+            # wallets.yaml holds the operator private keys. It stays on the
+            # deployment host and is never printed to the job log or uploaded
+            # as a build artifact.
           ENDSSH
-
-      - name: Save wallets
-        run: |
-          mkdir -p artifacts
-          scp ${{ secrets.REMOTE_USER }}@${{ secrets.REMOTE_HOST }}:~/zksync-deploy/${{ env.BRANCH_NAME }}/artifacts/* artifacts/
-
-      - name: Upload artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: zksync-wallets-${{ env.BRANCH_NAME }}
-          path: artifacts/
-
-   

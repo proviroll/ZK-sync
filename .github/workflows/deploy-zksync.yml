@@ -72,9 +72,6 @@ jobs:
           ssh ${{ secrets.DEPLOY_USERNAME }}@${{ secrets.DEPLOY_HOST }} << 'ENDSSH'
             cd ~/zksync-deploy/${{ env.BRANCH_NAME }}
 
-            # Create artifacts directory
-            mkdir -p artifacts
-            
             # Create .env file without using heredoc
             echo "ECOSYSTEM_NAME=\"${{ inputs.rollup_name }}_ecosystem\"" > docker-compose/.env
             echo "CHAIN_NAME=\"${{ inputs.rollup_name }}\"" >> docker-compose/.env
@@ -85,6 +82,7 @@ jobs:
             echo "L1_RPC_URL=\"${{ secrets.L1_RPC_URL }}\"" >> docker-compose/.env
             echo "LINK_TO_CODE=\"\"" >> docker-compose/.env
             echo "POSTGRES_PASSWORD=\"${{ secrets.POSTGRES_PASSWORD }}\"" >> docker-compose/.env
+            chmod 600 docker-compose/.env
 
             # Change to docker-compose directory before running docker-compose commands
             cd docker-compose
@@ -102,25 +100,7 @@ jobs:
               echo "Still waiting for initialization..."
             done
 
-            # After container finishes, the wallets.yaml will be in docker-compose/script/
-            if [ -f docker-compose/script/wallets.yaml ]; then
-              mkdir -p artifacts
-              cp docker-compose/script/wallets.yaml artifacts/
-            fi
+            # wallets.yaml holds the operator private keys. It stays on the
+            # deployment host and is never printed to the job log or uploaded
+            # as a build artifact.
           ENDSSH
-
-      - name: Save wallets
-        run: |
-          mkdir -p artifacts
-          # Only attempt to copy if remote artifacts directory is not empty
-          ssh ${{ secrets.DEPLOY_USERNAME }}@${{ secrets.DEPLOY_HOST }} "[ -d ~/zksync-deploy/${{ env.BRANCH_NAME }}/artifacts ] && [ \"\$(ls -A ~/zksync-deploy/${{ env.BRANCH_NAME }}/artifacts)\" ] && exit 0 || exit 1" && \
-          scp ${{ secrets.DEPLOY_USERNAME }}@${{ secrets.DEPLOY_HOST }}:~/zksync-deploy/${{ env.BRANCH_NAME }}/artifacts/* artifacts/ || \
-          echo "No artifacts to copy"
-
-      - name: Upload artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: zksync-wallets-${{ env.BRANCH_NAME }}
-          path: artifacts/
-
-   
